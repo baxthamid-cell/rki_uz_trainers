@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DEMO: Местоимения РКИ</title>
+    <style>
+        :root { --bg: linear-gradient(135deg, #a8edea, #fed6e3); --btn: linear-gradient(180deg, #6c5ce7, #a29bfe); }
+        body { font-family: 'Arial', sans-serif; background: var(--bg); margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        #app { width: 92%; max-width: 450px; background: #fff; border-radius: 20px; padding: 25px; text-align: center; border: 3px solid #6c5ce7; box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        .screen { display: none; } .active { display: block; animation: zoom 0.3s; }
+        @keyframes zoom { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .btn { color: #fff; border: none; padding: 15px; border-radius: 15px; font-size: 1.1rem; font-weight: bold; cursor: pointer; width: 100%; margin: 8px 0; box-shadow: 0 3px #ddd; transition: 0.2s; text-decoration:none; display:block; }
+        .b-main { background: var(--btn); } .b-uz { background: linear-gradient(180deg, #fd79a8, #fab1a0); }
+        .card { font-size: 3rem; font-weight: 700; margin: 15px 0; color: #6c5ce7; background: #f8f9fa; border-radius: 15px; padding: 15px; cursor: pointer; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .ans { padding: 12px; border-radius: 12px; border: 1px solid #6c5ce7; font-size: 1rem; font-weight: bold; cursor: pointer; background: #fff; }
+        .box { text-align: left; background: #e0f7fa; padding: 15px; border-radius: 15px; border: 1px dashed #00bcd4; font-size: 1rem; }
+        .auth { font-size: 0.8rem; margin-top: 15px; color: #999; border-top: 1px solid #eee; padding-top: 10px; }
+    </style>
+</head>
+<body>
+<div id="app">
+    <div id="s0" class="screen active">
+        <h1>🎁 ДЕМО-ИГРА</h1>
+        <p>Личные местоимения (А1)</p>
+        <button class="btn b-main" onclick="start()">ПОПРОБОВАТЬ БЕСПЛАТНО</button>
+        <div class="auth">Автор: Бахтияр Хамидов</div>
+    </div>
+
+    <div id="s2" class="screen">
+        <div id="prg">1 / 4</div>
+        <div class="card" id="word" onclick="spkCur()">Я</div>
+        <div id="fdb" style="height:25px; font-weight:bold; margin-bottom:8px; font-size: 0.9rem;"></div>
+        <div class="grid" id="opts"></div>
+    </div>
+
+    <div id="s3" class="screen">
+        <h2 style="color:#20bf6b">🎉 Понравилось?</h2>
+        <p>Это была сокращенная <b>DEMO</b> версия.</p>
+        <div class="box">
+            <b>ДЛЯ ЗАКАЗА ПОЛНОЙ ВЕРСИИ:</b><br>
+            Telegram: @Baxtiyor_Xamidov<br>
+            Телефон: +998 91 500 50 92<br>
+            Uzcard (Xamidov Baxtiyar): 5614 6838 6184 6202
+        </div>
+        <a href="t.me" class="btn b-uz">НАПИСАТЬ АВТОРУ В TG</a>
+        <button class="btn b-main" onclick="location.reload()">ИГРАТЬ ЕЩЁ РАЗ</button>
+    </div>
+</div>
+<script>
+    const data = [{r:'Я',u:'Men'},{r:'Ты',u:'Sen'},{r:'Он',u:'U'},{r:'Она',u:'U'}];
+    let current=0,score=0,gameData=[];
+    function switchScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+    function speakText(text){if(!window.speechSynthesis)return;const msg=new SpeechSynthesisUtterance(text);msg.lang='ru-RU';msg.rate=0.9;window.speechSynthesis.speak(msg);}
+    function start(){gameData=[...data].sort(()=>Math.random()-0.5).slice(0, 4);current=0;score=0;switchScreen('s2');nextStep();}
+    function nextStep(){
+        if(current>=gameData.length){switchScreen('s3');return;}
+        const item=gameData[current];document.getElementById('word').innerText=item.r;
+        document.getElementById('prg').innerText=`${current+1} / ${gameData.length}`;
+        document.getElementById('fdb').innerText='';
+        const options=document.getElementById('opts');options.innerHTML='';
+        let choices=[item.u];while(choices.length<4){let randomChoice=data[Math.floor(Math.random()*data.length)].u;if(!choices.includes(randomChoice))choices.push(randomChoice);}
+        choices.sort(()=>Math.random()-0.5).forEach(choice=>{
+            const button=document.createElement('button');button.className='ans';button.innerText=choice;
+            button.onclick=()=>{
+                if(choice===item.u){document.getElementById('fdb').innerHTML="<span style='color:green'>✅ Верно!</span>";score++;speakText("Верно");}
+                else{document.getElementById('fdb').innerHTML="<span style='color:red'>❌ Ошибка</span>";speakText("Ошибка");}
+                setTimeout(()=>{current++;nextStep();},1000);
+            };options.appendChild(button);
+        });speakText(item.r);
+    }
+    function spkCur(){if(gameData[current])speakText(gameData[current].r);}
+</script>
+</body>
+</html>
